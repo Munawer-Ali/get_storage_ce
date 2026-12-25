@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  get: ">=4.0.0 <6.0.0"
   path_provider: ^2.0.1
   web: ">=0.5.1 <2.0.0"
   #platform_info: ^3.0.0-nullsafety.1

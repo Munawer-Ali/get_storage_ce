@@ -1,16 +1,30 @@
-import 'package:flutter/widgets.dart';
-import 'package:get/state_manager.dart';
+import 'package:flutter/foundation.dart';
+
+class _Value<T> extends ChangeNotifier {
+  _Value(this._value);
+
+  T _value;
+
+  T get value => _value;
+
+  set value(T newValue) {
+    if (_value == newValue) return;
+    _value = newValue;
+    notifyListeners();
+  }
+
+  void refresh() => notifyListeners();
+}
 
 class ValueStorage<T> {
-  ValueStorage(T value) : this._value = Value(value);
+  ValueStorage(T value) : _value = _Value<T>(value);
 
-  final Value _value;
+  final _Value<T> _value;
 
   Map<String, dynamic> changes = <String, dynamic>{};
 
   void changeValue(String key, dynamic value) {
     changes = {key: value};
-    // ignore: invalid_use_of_protected_member
     _value.refresh();
   }
 

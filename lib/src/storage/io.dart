@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../value.dart';
@@ -88,18 +87,18 @@ class StorageImpl {
     try {
       RandomAccessFile _file = await _getRandomFile();
       _file = await _file.setPosition(0);
-      final buffer = new Uint8List(await _file.length());
+      final buffer = Uint8List(await _file.length());
       await _file.readInto(buffer);
       subject.value = json.decode(utf8.decode(buffer));
     } catch (e) {
-      Get.log('Corrupted box, recovering backup file', isError: true);
+      debugPrint('[GetStorage] Corrupted box, recovering backup file');
       final _file = await _getFile(true);
 
       String content = '';
       try {
         content = (await _file.readAsString()).trim();
       } catch (e) {
-        Get.log('Can not recover Corrupted box', isError: true);
+        debugPrint('[GetStorage] Can not recover corrupted box');
       }
 
       if (content.isEmpty) {
@@ -108,7 +107,7 @@ class StorageImpl {
         try {
           subject.value = (json.decode(content) as Map<String, dynamic>?) ?? {};
         } catch (e) {
-          Get.log('Can not recover Corrupted box', isError: true);
+          debugPrint('[GetStorage] Can not recover corrupted box');
           subject.value = {};
         }
       }
@@ -133,22 +132,18 @@ class StorageImpl {
   }
 
   Future<File> _fileDb({required bool isBackup}) async {
-    final dir = await _getImplicitDir();
-    final _path = await _getPath(isBackup, path ?? dir.path);
+    final dirPath = path ?? (await _getImplicitDir()).path;
+    final _path = await _getPath(isBackup, dirPath);
     final _file = File(_path);
     return _file;
   }
 
   Future<Directory> _getImplicitDir() async {
-    try {
-      return getApplicationDocumentsDirectory();
-    } catch (err) {
-      throw err;
-    }
+    return getApplicationDocumentsDirectory();
   }
 
   Future<String> _getPath(bool isBackup, String? path) async {
-    final _isWindows = GetPlatform.isWindows;
+    final _isWindows = Platform.isWindows;
     final _separator = _isWindows ? '\\' : '/';
     return isBackup
         ? '$path$_separator$fileName.bak'

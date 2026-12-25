@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:get/utils.dart';
 
 import 'storage/html.dart' if (dart.library.io) 'storage/io.dart';
 import 'value.dart';
@@ -137,7 +136,7 @@ class GetStorage {
     return microtask.exec(_addToQueue);
   }
 
-  Future _addToQueue() {
+  Future<void> _addToQueue() {
     return queue.add(_flush);
   }
 
@@ -152,7 +151,7 @@ class GetStorage {
 
   late StorageImpl _concrete;
 
-  GetQueue queue = GetQueue();
+  final _SerialQueue queue = _SerialQueue();
 
   /// listenable of container
   ValueStorage<Map<String, dynamic>> get listenable => _concrete.subject;
@@ -163,19 +162,37 @@ class GetStorage {
   Map<String, dynamic>? _initialData;
 }
 
+/// Batches all writes made in the same microtask into one flush.
+///
+/// Every caller gets a future that completes when that flush has finished.
 class Microtask {
-  int _version = 0;
-  int _microtask = 0;
+  Completer<void>? _pending;
 
-  void exec(Function callback) {
-    if (_microtask == _version) {
-      _microtask++;
-      scheduleMicrotask(() {
-        _version++;
-        _microtask = _version;
-        callback();
-      });
-    }
+  Future<void> exec(Future<void> Function() callback) {
+    final pending = _pending;
+    if (pending != null) return pending.future;
+    final completer = _pending = Completer<void>();
+    scheduleMicrotask(() async {
+      _pending = null;
+      try {
+        await callback();
+        completer.complete();
+      } catch (e, s) {
+        completer.completeError(e, s);
+      }
+    });
+    return completer.future;
+  }
+}
+
+/// Runs jobs one after another.
+class _SerialQueue {
+  Future<void> _last = Future<void>.value();
+
+  Future<void> add(Future<void> Function() job) {
+    final next = _last.then((_) => job());
+    _last = next.catchError((_) {});
+    return next;
   }
 }
 

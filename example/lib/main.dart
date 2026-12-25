@@ -1,38 +1,50 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-
 import 'package:get_storage/get_storage.dart';
 
-void main() async {
+Future<void> main() async {
   await GetStorage.init();
-  runApp(App());
+  runApp(const App());
 }
 
-class Controller extends GetxController {
+class App extends StatefulWidget {
+  const App({super.key});
+
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
   final box = GetStorage();
-  bool get isDark => box.read('darkmode') ?? false;
-  ThemeData get theme => isDark ? ThemeData.dark() : ThemeData.light();
-  void changeTheme(bool val) => box.write('darkmode', val);
-}
+  late final VoidCallback _stopListening;
 
-class App extends StatelessWidget {
+  bool get isDark => box.read<bool>('darkmode') ?? false;
+
+  @override
+  void initState() {
+    super.initState();
+    _stopListening = box.listenKey('darkmode', (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _stopListening();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(Controller());
-    return Observer(builder: (_) {
-      return MaterialApp(
-        theme: controller.theme,
-        home: Scaffold(
-          appBar: AppBar(title: Text("Get Storage")),
-          body: Center(
-            child: SwitchListTile(
-              value: controller.isDark,
-              title: Text("Touch to change ThemeMode"),
-              onChanged: controller.changeTheme,
-            ),
+    return MaterialApp(
+      theme: isDark ? ThemeData.dark() : ThemeData.light(),
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Get Storage')),
+        body: Center(
+          child: SwitchListTile(
+            value: isDark,
+            title: const Text('Touch to change ThemeMode'),
+            onChanged: (value) => box.write('darkmode', value),
           ),
         ),
-      );
-    });
+      ),
+    );
   }
 }
