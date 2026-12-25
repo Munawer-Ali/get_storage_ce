@@ -1,10 +1,18 @@
-name: get_storage
-description: A fast, extra light and synchronous key-value storage written entirely in Dart
-version: 2.2.0
-homepage: https://github.com/jonataslaw/get_storage
+name: get_storage_ce
+description: >-
+  Maintained fork of get_storage. Fast, synchronous key-value storage for Flutter written in Dart, with no GetX dependency and writes that are safely awaited.
+version: 2.3.0
+repository: https://github.com/Munawer-Ali/get_storage_ce
+issue_tracker: https://github.com/Munawer-Ali/get_storage_ce/issues
+topics:
+  - storage
+  - key-value
+  - cache
+  - persistence
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  sdk: ^3.4.0
+  flutter: ">=3.22.0"
 
 dependencies:
   flutter:

@@ -1,3 +1,15 @@
+## [2.3.0]
+
+First release as `get_storage_ce`, a maintained fork of `get_storage`.
+
+- **No dependency on `get` anymore.** Replaced the few helpers that were used with local code.
+- `write`, `remove`, `erase` and `save` return a future that completes after the data is on disk.
+- `path_provider` is not called when a custom path is given (fixes `MissingPluginException` in tests).
+- Web storage uses `package:web`, Wasm compatible (#176 by @kevmoo).
+- Recover from a corrupted backup file (#175 by @tiiime).
+- Removed an incorrect benchmark from the README (#154 by @xaldarof).
+- Requires Dart 3.4.
+
 ## [2.2.0]
 - Migrate web storage from `dart:html` to `package:web` for WebAssembly (`dart2wasm`) compatibility
 - Raise minimum Dart SDK constraint to `>=3.3.0 <4.0.0`
