@@ -16,7 +16,7 @@ A maintained fork of [get_storage](https://pub.dev/packages/get_storage) by Jonn
 
 ```yaml
 dependencies:
-  get_storage_ce: ^2.3.0
+  get_storage_ce: ^2.3.1
 ```
 
 ```dart

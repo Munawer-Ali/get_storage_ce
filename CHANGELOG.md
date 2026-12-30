@@ -1,3 +1,7 @@
+## [2.3.1]
+
+* Topics for pub.dev search.
+
 ## [2.3.0]
 
 First release as `get_storage_ce`, a maintained fork of `get_storage`.
